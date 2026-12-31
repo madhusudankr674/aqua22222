@@ -118,7 +118,24 @@ export function ReportPage() {
 
     const validationErrors = validateReportInput(input);
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+    const errorKeys = Object.keys(validationErrors) as Array<keyof ReportFormErrors>;
+    if (errorKeys.length > 0) {
+      const labels: Record<keyof ReportFormErrors, string> = {
+        citizenName: 'Full Name',
+        mobile: 'Mobile Number (10 digits)',
+        locality: 'Village / Locality',
+        description: 'Detailed Observation Description (at least 10 characters)',
+        landmark: 'Landmark',
+        observationDate: 'Observation Date & Time',
+        coordinates: 'GPS Coordinates',
+      };
+      const missing = errorKeys.map((k) => labels[k]).join(', ');
+      setSubmitError(`Please complete or fix these required fields before submitting: ${missing}.`);
+      const firstField = document.querySelector(`[data-field="${errorKeys[0]}"]`) as HTMLElement | null;
+      if (firstField) {
+        firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstField.focus?.();
+      }
       return;
     }
 
@@ -148,11 +165,18 @@ export function ReportPage() {
 
       setSubmittedComplaint(created);
     } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to submit report. Please review your details and retry.'
-      );
+      let message = 'Unable to submit report. Please review your details and retry.';
+      if (err instanceof Error) {
+        try {
+          const parsed = JSON.parse(err.message) as { error?: string; path?: string };
+          message = parsed.error
+            ? `Submission failed${parsed.path ? ` (${parsed.path})` : ''}: ${parsed.error}`
+            : err.message;
+        } catch {
+          message = err.message;
+        }
+      }
+      setSubmitError(message);
     } finally {
       setSubmitting(false);
       setSubmitPhase('idle');
@@ -339,6 +363,7 @@ export function ReportPage() {
               </label>
               <input
                 type="text"
+                data-field="citizenName"
                 value={citizenName}
                 onChange={(e) => setCitizenName(e.target.value)}
                 placeholder="Full name"
@@ -355,6 +380,7 @@ export function ReportPage() {
               </label>
               <input
                 type="tel"
+                data-field="mobile"
                 value={mobile}
                 onChange={(e) => setMobile(sanitizeMobile(e.target.value))}
                 placeholder="9876543210"
@@ -388,6 +414,7 @@ export function ReportPage() {
               </label>
               <input
                 type="text"
+                data-field="locality"
                 value={locality}
                 onChange={(e) => setLocality(e.target.value)}
                 placeholder="Village or locality name"
@@ -429,6 +456,7 @@ export function ReportPage() {
               </label>
               <input
                 type="datetime-local"
+                data-field="observationDate"
                 value={observationDate}
                 onChange={(e) => setObservationDate(e.target.value)}
                 className={inputClass}
@@ -455,6 +483,7 @@ export function ReportPage() {
             </label>
             <textarea
               rows={4}
+              data-field="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe water colour, smell, duration, affected households, or pipeline leak details..."
@@ -477,6 +506,7 @@ export function ReportPage() {
             </label>
             <input
               type="text"
+              data-field="landmark"
               value={landmark}
               onChange={(e) => setLandmark(e.target.value)}
               placeholder="Near school gate, overhead tank, or standpost"

@@ -279,7 +279,7 @@ function uploadViaFirebaseStorage(
     const timeoutId = window.setTimeout(() => {
       task.cancel();
       reject(new Error('Firebase Storage upload timed out.'));
-    }, 6000);
+    }, 3500);
 
     task.on(
       'state_changed',

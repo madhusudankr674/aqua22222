@@ -56,7 +56,7 @@ export function PhotoUploader({
     setError(null);
     onCompressingChange(true);
     try {
-      const compressed = await Promise.all(incoming.map((file) => compressImageOnce(file, 1280)));
+      const compressed = await Promise.all(incoming.map((file) => compressImageOnce(file, 1080)));
       onPhotosChange([...photos, ...compressed]);
     } catch (err) {
       setError(
