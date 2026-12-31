@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated citizen or engineer profile metadata stored privately per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "mobile": { "type": "string", "maxLength": 15 },
+        "locality": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["citizen", "engineer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Structured drinking-water observation report submitted by a verified citizen with permanently hosted photograph URLs.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mobile": { "type": "string", "minLength": 10, "maxLength": 15, "pattern": "^[0-9+]+$" },
+        "mobileLast4": { "type": "string", "minLength": 4, "maxLength": 4, "pattern": "^[0-9]{4}$" },
+        "ward": { "type": "string", "enum": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Other"] },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Muddy or cloudy water",
+            "Unusual colour",
+            "Unusual smell",
+            "Unusual taste",
+            "Visible particles",
+            "Pipeline leakage",
+            "Irregular water supply",
+            "Low water pressure",
+            "Other"
+          ]
+        },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "landmark": { "type": "string", "maxLength": 200 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "observationDate": { "type": "string", "minLength": 10, "maxLength": 40 },
+        "continuingIssue": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Inspection Scheduled", "Action In Progress", "Referred to Lab", "Resolved"]
+        },
+        "imageUrls": { "type": "array", "description": "Up to 3 permanent HTTPS URLs or firestore-photo:// references pointing to uploaded complaint photos." },
+        "imageProviders": { "type": "array", "description": "Storage provider identifier per uploaded photo (vercel-blob, firebase-storage, or firestore-photo)." },
+        "engineerRemarks": { "type": "string", "maxLength": 1000 },
+        "correctiveAction": { "type": "string", "maxLength": 1000 },
+        "assignedEngineer": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "complaintId",
+        "citizenUid",
+        "citizenName",
+        "mobile",
+        "mobileLast4",
+        "ward",
+        "locality",
+        "category",
+        "description",
+        "observationDate",
+        "continuingIssue",
+        "status",
+        "imageUrls",
+        "imageProviders",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComplaintPublicSummary": {
+      "title": "ComplaintPublicSummary",
+      "description": "Non-PII status summary allowing citizens to track complaints by ID + last 4 digits without exposing full mobile number or citizen email.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mobileLast4": { "type": "string", "minLength": 4, "maxLength": 4, "pattern": "^[0-9]{4}$" },
+        "ward": { "type": "string", "enum": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Other"] },
+        "locality": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Inspection Scheduled", "Action In Progress", "Referred to Lab", "Resolved"]
+        },
+        "landmark": { "type": "string", "maxLength": 200 },
+        "imageUrls": { "type": "array" },
+        "engineerRemarks": { "type": "string", "maxLength": 1000 },
+        "correctiveAction": { "type": "string", "maxLength": 1000 },
+        "assignedEngineer": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "complaintId",
+        "citizenUid",
+        "mobileLast4",
+        "ward",
+        "locality",
+        "category",
+        "status",
+        "imageUrls",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimelineEvent": {
+      "title": "TimelineEvent",
+      "description": "Immutable history entry for a complaint status transition.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Inspection Scheduled", "Action In Progress", "Referred to Lab", "Resolved"]
+        },
+        "note": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["citizen", "engineer"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "status", "note", "actorUid", "actorRole", "createdAt"]
+    },
+    "ComplaintPhoto": {
+      "title": "ComplaintPhoto",
+      "description": "Permanent compressed complaint photo stored in its own immutable subcollection document when external object storage is unavailable.",
+      "type": "object",
+      "properties": {
+        "photoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "minLength": 30, "maxLength": 750000 },
+        "sizeBytes": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["photoId", "complaintId", "citizenUid", "contentType", "dataUrl", "sizeBytes", "width", "height", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents (restricted to owner or admin)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "type": "object" },
+      "description": "Server-managed administrator/engineer authorization lookup documents."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Full citizen complaint records containing PII (mobile, citizenName) and permanently hosted image URLs."
+    },
+    "/complaintPublic/{complaintId}": {
+      "schema": { "$ref": "#/entities/ComplaintPublicSummary" },
+      "description": "Non-PII complaint status projections used for public Complaint ID lookup."
+    },
+    "/complaints/{complaintId}/timeline/{eventId}": {
+      "schema": { "$ref": "#/entities/TimelineEvent" },
+      "description": "Append-only complaint status history entries."
+    },
+    "/complaints/{complaintId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/ComplaintPhoto" },
+      "description": "Immutable compressed complaint photographs linked to the parent complaint."
+    }
+  }
+}

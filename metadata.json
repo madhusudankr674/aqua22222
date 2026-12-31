@@ -1,0 +1,6 @@
+{
+  "name": "Aqua Connect",
+  "description": "Community drinking-water issue reporting, complaint tracking, and safe-water awareness portal with fixed permanent image uploads and dark mode.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
